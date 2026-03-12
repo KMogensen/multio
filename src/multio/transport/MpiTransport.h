@@ -58,7 +58,9 @@ private:
     void openConnections() override;
     void closeConnections() override;
 
-    void synchronize() override;
+    void synchronize(const Message& msg = Message{}) override;
+
+    void reportStep(const Message& msg);
 
     Message receive() override;
 
@@ -100,6 +102,16 @@ private:
     eckit::Queue<ReceivedBuffer> streamQueue_;
 
     std::queue<Message> msgPack_;
+
+#ifdef HAVE_ECFLOW_LIGHT
+    // Pacing state (persistent across synchronize calls)
+    double startTime_ = 0.0;
+    double lastTime_ = 0.0;
+    double paceLastStep_ = 0.0;
+    int lastForecastHour_ = 0;
+    bool firstReportCall_ = true;
+    double paceWarnThreshold_ = 0.0;
+#endif
 };
 
 }  // namespace multio::transport
